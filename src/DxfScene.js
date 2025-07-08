@@ -613,7 +613,8 @@ export class DxfScene {
         yield new Entity({
             type: Entity.Type.POLYLINE,
             vertices, layer, color, lineType,
-            shape: isClosed
+            shape: isClosed,
+            handle: entity.handle,
         })
     }
 
@@ -2043,10 +2044,17 @@ export class DxfScene {
             return
         }
 
-        const key = new BatchingKey(entity.layer, blockCtx?.name,
-                                    BatchingKey.GeometryType.INDEXED_LINES,
-                                    entity.color, entity.lineType)
+        const key = new BatchingKey(
+            entity.layer, 
+            blockCtx?.name,
+            BatchingKey.GeometryType.INDEXED_LINES,
+            entity.color, 
+            entity.lineType,
+            entity.handle
+        )
         const batch = this._GetBatch(key)
+        batch.handle = entity.handle
+        
         /* Line may be split if exceeds chunk limit. */
         for (const lineChunk of entity._IterateLineChunks()) {
             const chunk = batch.PushChunk(lineChunk.verticesCount)
@@ -2256,7 +2264,9 @@ export class DxfScene {
         }
 
         this.batches.each(b => {
-            scene.batches.push(b.Serialize(buffers))
+            const b1 = b.Serialize(buffers)
+            b1.handle = b.handle
+            scene.batches.push(b1)
         })
 
         for (const layer of this.layers.values()) {
@@ -2698,8 +2708,9 @@ export class Entity {
      * @param color {number}
      * @param lineType {?number}
      * @param shape {Boolean} true if closed shape.
+     * @param handle {?string}
      */
-    constructor({type, vertices, indices = null, layer = null, color, lineType = 0, shape = false}) {
+    constructor({type, vertices, indices = null, layer = null, color, lineType = 0, shape = false, handle = null}) {
         this.type = type
         this.vertices = vertices
         this.indices = indices
@@ -2707,6 +2718,7 @@ export class Entity {
         this.color = color
         this.lineType = lineType
         this.shape = shape
+        this.handle = handle
     }
 
     *_IterateVertices(startIndex, count) {

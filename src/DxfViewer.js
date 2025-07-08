@@ -17,6 +17,7 @@ const MessageLevel = Object.freeze({
 
 /** The representation class for the viewer, based on Three.js WebGL renderer. */
 export class DxfViewer {
+    parsedDxf = null
 
     /**
      * @param domContainer Container element to create the canvas in. Usually empty div. Should not
@@ -321,19 +322,24 @@ export class DxfViewer {
         this.renderer = null
     }
 
-    SetView(center, width) {
-        const aspect = this.canvasWidth / this.canvasHeight
-        const height = width / aspect
+    SetView(center, width = null, zoom = 1) {
         const cam = this.camera
-        cam.left = -width / 2
-        cam.right = width / 2
-        cam.top = height / 2
-        cam.bottom = -height / 2
-        cam.zoom = 1
+
+        if (width !== null && ! isNaN(width)) {
+            const aspect = this.canvasWidth / this.canvasHeight
+            const height = width / aspect
+            cam.left = -width / 2
+            cam.right = width / 2
+            cam.top = height / 2
+            cam.bottom = -height / 2
+        }
+        
+        cam.zoom = zoom
         cam.position.set(center.x, center.y, 1)
         cam.rotation.set(0, 0, 0)
         cam.updateMatrix()
         cam.updateProjectionMatrix()
+        
         if (this.controls) {
             this.controls.target.set(cam.position.x, cam.position.y, 0)
             this.controls.update()
@@ -769,8 +775,9 @@ class Batch {
 
         if (batch.hasOwnProperty("chunks")) {
             this.chunks = []
-            for (const rawChunk of batch.chunks) {
+            const { handle } = batch
 
+            for (const rawChunk of batch.chunks) {
                 const verticesArray =
                     new Float32Array(scene.vertices,
                                      rawChunk.verticesOffset * Float32Array.BYTES_PER_ELEMENT,
@@ -781,7 +788,8 @@ class Batch {
                                     rawChunk.indicesSize)
                 this.chunks.push({
                     vertices: new three.BufferAttribute(verticesArray, 2),
-                    indices: new three.BufferAttribute(indicesArray, 1)
+                    indices: new three.BufferAttribute(indicesArray, 1),
+                    handle,
                 })
             }
         }
@@ -864,7 +872,7 @@ class Batch {
             throw new Error("Unexpected geometry type:" + this.key.geometryType)
         }
 
-        function CreateObject(vertices, indices) {
+        function CreateObject(vertices, indices, handle) {
             const geometry = instanceBatch ?
                 new three.InstancedBufferGeometry() : new three.BufferGeometry()
             geometry.setAttribute("position", vertices)
@@ -876,12 +884,13 @@ class Batch {
             obj.frustumCulled = false
             obj.matrixAutoUpdate = false
             obj._dxfViewerLayer = layer
+            obj.name = handle
             return obj
         }
 
         if (this.chunks) {
             for (const chunk of this.chunks) {
-                yield CreateObject(chunk.vertices, chunk.indices)
+                yield CreateObject(chunk.vertices, chunk.indices, chunk.handle)
             }
         } else {
             yield CreateObject(this.vertices)
