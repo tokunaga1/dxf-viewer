@@ -1709,7 +1709,8 @@ export class DxfScene {
                                      type: Entity.Type.POLYLINE,
                                      vertices, layer, color,
                                      lineType: curLineType,
-                                     shape: isClosed
+                                     shape: isClosed,
+                                     handle: entity.handle,
                                  })
             } else {
                 yield* _this._GenerateShapedPolyline(vertices, layer, color, curLineType, isClosed)
