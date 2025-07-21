@@ -579,7 +579,8 @@ export class DxfScene {
         yield new Entity({
             type: Entity.Type.POLYLINE,
             vertices, layer, color, lineType,
-            shape: true
+            shape: true,
+            handle: entity.handle,
         })
     }
 
