@@ -883,7 +883,8 @@ export class DxfScene {
             hAlign: entity.halign,
             vAlign: entity.valign,
             widthFactor: entity.xScale,
-            color, layer
+            color, layer,
+            handle: entity.handle,
         })
     }
 
