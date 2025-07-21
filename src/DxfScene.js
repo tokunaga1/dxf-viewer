@@ -403,7 +403,8 @@ export class DxfScene {
             type: Entity.Type.LINE_SEGMENTS,
             vertices: entity.vertices,
             layer, color,
-            lineType: this._GetLineType(entity, entity.vertices[0])
+            lineType: this._GetLineType(entity, entity.vertices[0]),
+            handle: entity.handle,
         })
     }
 
