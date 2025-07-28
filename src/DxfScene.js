@@ -2009,9 +2009,17 @@ export class DxfScene {
         if (entity.vertices.length % 2 !== 0) {
             throw Error("Even number of vertices expected")
         }
-        const key = new BatchingKey(entity.layer, blockCtx?.name,
-                                    BatchingKey.GeometryType.LINES, entity.color, entity.lineType)
+        const key = new BatchingKey(
+            entity.layer, 
+            blockCtx?.name,
+            BatchingKey.GeometryType.LINES, 
+            entity.color, 
+            entity.lineType,
+            entity.handle
+        )
         const batch = this._GetBatch(key)
+        batch.handle = entity.handle
+
         for (const v of entity.vertices) {
             batch.PushVertex(this._TransformVertex(v, blockCtx))
         }
@@ -2030,10 +2038,17 @@ export class DxfScene {
          */
         const verticesCount = entity.vertices.length
         if (verticesCount <= 3) {
-            const key = new BatchingKey(entity.layer, blockCtx?.name,
-                                        BatchingKey.GeometryType.LINES, entity.color,
-                                        entity.lineType)
+            const key = new BatchingKey(
+                entity.layer, 
+                blockCtx?.name,
+                BatchingKey.GeometryType.LINES, 
+                entity.color,
+                entity.lineType,
+                entity.handle
+            )
             const batch = this._GetBatch(key)
+            batch.handle = entity.handle
+            
             let prev = null
             for (const v of entity.vertices) {
                 if (prev !== null) {

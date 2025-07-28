@@ -758,6 +758,7 @@ class Batch {
     constructor(viewer, scene, batch) {
         this.viewer = viewer
         this.key = batch.key
+        const { handle } = batch
 
         if (batch.hasOwnProperty("verticesOffset")) {
             const verticesArray =
@@ -775,7 +776,6 @@ class Batch {
 
         if (batch.hasOwnProperty("chunks")) {
             this.chunks = []
-            const { handle } = batch
 
             for (const rawChunk of batch.chunks) {
                 const verticesArray =
@@ -792,6 +792,8 @@ class Batch {
                     handle,
                 })
             }
+        } else {
+            this.handle = handle
         }
 
         if (batch.hasOwnProperty("transformsOffset")) {
@@ -893,7 +895,7 @@ class Batch {
                 yield CreateObject(chunk.vertices, chunk.indices, chunk.handle)
             }
         } else {
-            yield CreateObject(this.vertices)
+            yield CreateObject(this.vertices, null, this.handle)
         }
     }
 
