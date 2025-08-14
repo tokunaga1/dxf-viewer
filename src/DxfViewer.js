@@ -182,7 +182,8 @@ export class DxfViewer {
 
         this.Clear()
 
-        this.worker = new DxfWorker(workerFactory ? workerFactory() : null)
+        const worker = workerFactory ? workerFactory() : null
+        this.worker = new DxfWorker(worker)
         const {scene, dxf} = await this.worker.Load(url, fonts, this.options, progressCbk)
         await this.worker.Destroy()
         this.worker = null
@@ -733,8 +734,8 @@ DxfViewer.DefaultOptions = {
     fileEncoding: "utf-8"
 }
 
-DxfViewer.SetupWorker = function () {
-    new DxfWorker(self, true)
+DxfViewer.SetupWorker = function() {
+    return new DxfWorker(self, true)
 }
 
 const InstanceType = Object.freeze({
