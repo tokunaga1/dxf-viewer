@@ -105,6 +105,9 @@ DxfParser.prototype.parseStream = function(stream, done) {
 
 DxfParser.prototype._parse = function(dxfString) {
     var scanner, curr, dxf = {}, lastHandle = 0;
+
+    localStorage.setItem('dxfString', dxfString)
+
     var dxfLinesArray = dxfString.split(/\r\n|\r|\n/g);
 
     scanner = new DxfArrayScanner(dxfLinesArray);
