@@ -190,14 +190,14 @@ export class TextRenderer {
      *  glyph.
      */
     *RenderMText({formattedText, position, fontSize, width = null, rotation = 0, direction = null,
-                 attachment, lineSpacing = 1, color, layer = null}) {
+                 attachment, lineSpacing = 1, color, layer = null, handle }) {
         if (!fontSize) {
             fontSize = 1;
         }
         const box = new TextBox(fontSize, this._GetCharShape.bind(this))
         box.FeedText(formattedText)
         yield* box.Render(position, width, rotation, direction, attachment, lineSpacing, color,
-                          layer)
+                          layer, handle)
     }
 
     /** @return {CharShape} Shape for the specified character.
@@ -503,7 +503,7 @@ class TextBox {
         }
     }
 
-    *Render(position, width, rotation, direction, attachment, lineSpacing, color, layer) {
+    *Render(position, width, rotation, direction, attachment, lineSpacing, color, layer, handle) {
         for (const p of this.paragraphs) {
             p.BuildLines(width)
         }
@@ -621,7 +621,7 @@ class TextBox {
                     if (chunk.block) {
                         yield* chunk.block.Render(v, null, rotation, null,
                                                   HAlign.LEFT, VAlign.BASELINE,
-                                                  color, layer)
+                                                  color, layer, handle)
                     }
                 }
                 y -= lineHeight
