@@ -2102,7 +2102,7 @@ export class DxfScene {
         }
         const key = new BatchingKey(entity.layer, blockCtx?.name,
                                     BatchingKey.GeometryType.INDEXED_TRIANGLES,
-                                    entity.color, 0)
+                                    entity.color, 0, entity.handle)
         const batch = this._GetBatch(key)
         //XXX splitting into chunks is not yet implemented.
         const chunk = batch.PushChunk(entity.vertices.length)
@@ -2285,7 +2285,7 @@ export class DxfScene {
 
         this.batches.each(b => {
             const b1 = b.Serialize(buffers)
-            b1.handle = b.handle
+            b1.handle = b.handle ?? b.key.handle
             scene.batches.push(b1)
         })
 
