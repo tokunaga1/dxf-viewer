@@ -277,13 +277,20 @@ export class DxfViewer {
         this.Render()
     }
 
-    HideObjects (handles = []) {
+    HideObjectsByName (name = '') {
+        this._EnsureRenderer()
+
+        const objects = this.scene.getObjectsByProperty('name', name)
+        objects.forEach(o => o.visible = false)
+        
+        this.Render()
+    }
+
+    HideObjectsByHandle (handles = []) {
         this._EnsureRenderer()
         
-        const scene = this.GetScene()
-
         for (const handle of handles) {
-            const obj = scene.getObjectByName(handle)
+            const obj = this.scene.getObjectByName(handle)
             
             if (obj) {
                 obj.visible = false

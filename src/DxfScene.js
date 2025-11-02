@@ -970,7 +970,8 @@ export class DxfScene {
                 position: {x: 0, y: 0},
                 layer: entity.layer,
                 color: entity.color,
-                colorIndex: entity.colorIndex
+                colorIndex: entity.colorIndex,
+                handle: entity.handle,
             }
             this._ProcessInsert(insert, blockCtx)
             return
@@ -1571,7 +1572,7 @@ export class DxfScene {
         //XXX grid instancing not supported yet
         if (block.flatten) {
             for (const batch of block.batches) {
-                this._FlattenBatch(batch, layer, color, lineType, transform)
+                this._FlattenBatch(batch, layer, color, lineType, transform, entity.handle)
             }
         } else {
             const key = new BatchingKey(layer, entity.name, BatchingKey.GeometryType.BLOCK_INSTANCE,
@@ -1582,7 +1583,7 @@ export class DxfScene {
     }
 
     /** Flatten block definition batch. It is merged into suitable instant rendering batch. */
-    _FlattenBatch(blockBatch, layerName, blockColor, blockLineType, transform) {
+    _FlattenBatch(blockBatch, layerName, blockColor, blockLineType, transform, handle) {
         /* INSERT layer (if specified) takes precedence over layer specified in block definition.
          * Use layer from block definition only if no layer in INSERT.
          */
@@ -1597,7 +1598,7 @@ export class DxfScene {
             color = blockBatch.key.color
         }
         //XXX line type
-        const key = new BatchingKey(layerName, null, blockBatch.key.geometryType, color, lineType)
+        const key = new BatchingKey(layerName, null, blockBatch.key.geometryType, color, lineType, handle)
         const batch = this._GetBatch(key)
         batch.Merge(blockBatch, transform)
     }
