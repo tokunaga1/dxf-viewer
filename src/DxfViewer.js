@@ -277,7 +277,7 @@ export class DxfViewer {
         this.Render()
     }
 
-    HideObjectsByName (name = '') {
+    HideGroupObjectsByName (name = '') {
         this._EnsureRenderer()
 
         const objects = this.scene.getObjectsByProperty('name', name)
